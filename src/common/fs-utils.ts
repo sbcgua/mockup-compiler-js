@@ -40,7 +40,8 @@ export function findCommonPath(paths: string[]): string {
     for (let i = 0; i < shortestPathLen; i++) {
         const segValues = pathSegments.map(segments => segments[i]);
         const equal = segValues.slice(1).every(segment => segment === segValues[0]);
-        if (equal) commonSegs++; else break;
+        if (equal) commonSegs++;
+        else break;
     }
 
     return pathSegments[0].slice(0, commonSegs).join(sep);

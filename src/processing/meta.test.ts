@@ -23,9 +23,7 @@ describe('MetaCalculator', () => {
                     ['file1', 'hash1'],
                     ['file2', 'hash2'],
                 ]),
-                mockHashMap: new Map([
-                    ['@file1/mock1', 'hashM1'],
-                ]),
+                mockHashMap: new Map([['@file1/mock1', 'hashM1']]),
             }),
             eol: 'lf',
             destDir: '/dest',
@@ -50,9 +48,7 @@ describe('MetaCalculator', () => {
                     ['file1', 'hash1'],
                     ['file2', 'hash2'],
                 ]),
-                mockHashMap: new Map([
-                    ['@file1/mock1', 'hashM1'],
-                ]),
+                mockHashMap: new Map([['@file1/mock1', 'hashM1']]),
             }),
             includeFileManager: asFileManager({
                 fileHashMap: new Map([
@@ -87,5 +83,4 @@ describe('MetaCalculator', () => {
         expect(m.metaDirName).toBe('.meta');
         expect(m.metaSrcFileName).toBe('.meta/src_files');
     });
-
 });

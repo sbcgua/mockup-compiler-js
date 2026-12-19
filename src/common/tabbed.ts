@@ -9,20 +9,14 @@ type TabbedStringifyOptions = {
 export function stringifyWithTabs(
     data: MockTable | MockRow[],
     columns: string[] | null = null,
-    {
-        eolChar = 'crlf',
-        upperCaseColumns = false,
-        headOnly = false,
-    }: TabbedStringifyOptions = {}
+    { eolChar = 'crlf', upperCaseColumns = false, headOnly = false }: TabbedStringifyOptions = {}
 ): string {
     columns ||= (data as MockTable).__columns__;
     if (!Array.isArray(columns)) throw Error('__columns__ not found');
 
     const output: string[] = [];
 
-    output.push(
-        (upperCaseColumns ? columns.map(column => column.toUpperCase()) : columns).join('\t')
-    );
+    output.push((upperCaseColumns ? columns.map(column => column.toUpperCase()) : columns).join('\t'));
 
     if (!headOnly) {
         for (const row of data) {

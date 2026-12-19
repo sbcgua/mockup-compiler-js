@@ -28,7 +28,15 @@ export default class Watcher {
     #onForceRebuild?: () => Promise<void>;
     #rebuilding = false;
 
-    constructor({ logger, excelFileManager, includeFileManager, bundler, metaCalculator, verbose = false, onForceRebuild }: WatcherParams) {
+    constructor({
+        logger,
+        excelFileManager,
+        includeFileManager,
+        bundler,
+        metaCalculator,
+        verbose = false,
+        onForceRebuild,
+    }: WatcherParams) {
         this.#logger = logger;
         this.#verbose = verbose;
         this.#excelFileManager = excelFileManager;
@@ -63,7 +71,10 @@ export default class Watcher {
         }
     }
 
-    #createEventHandler(dir: string, fileManager: FileManagerContract): (eventType: string, filename: string | null) => void {
+    #createEventHandler(
+        dir: string,
+        fileManager: FileManagerContract
+    ): (eventType: string, filename: string | null) => void {
         let lastChange = 0;
         let lastHandlerComplete = true;
         const isFileRelevant = fileManager.isFileRelevant
@@ -82,7 +93,7 @@ export default class Watcher {
             }
 
             const now = Date.now();
-            if ((now - lastChange) > this.#throttleLimit && lastHandlerComplete) {
+            if (now - lastChange > this.#throttleLimit && lastHandlerComplete) {
                 lastHandlerComplete = false;
                 lastChange = now;
                 this.#reportChange(now, normalizedFilename);
@@ -94,15 +105,17 @@ export default class Watcher {
 
     #reportChange(now: number, filename: string): void {
         this.#logger.log();
-        const nowFormatted = new Date(now).toLocaleString(undefined, {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false,
-        }).replace(',', '');
+        const nowFormatted = new Date(now)
+            .toLocaleString(undefined, {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+            })
+            .replace(',', '');
         this.#logger.log(chalk.blueBright(`[${nowFormatted}]`), chalk.grey('Change detected:'), `${filename}`);
     }
 
@@ -113,11 +126,13 @@ export default class Watcher {
             await this.#metaCalculator.buildAndSave();
         }
         if (this.#bundler) {
-            const archSize = await this.#bundler.bundle(collectOutputFileList({
-                excelFileManager: this.#excelFileManager,
-                includeFileManager: this.#includeFileManager,
-                metaCalculator: this.#metaCalculator,
-            }));
+            const archSize = await this.#bundler.bundle(
+                collectOutputFileList({
+                    excelFileManager: this.#excelFileManager,
+                    includeFileManager: this.#includeFileManager,
+                    metaCalculator: this.#metaCalculator,
+                })
+            );
             this.#logger.log(chalk.green('  [>>]'), `Archiving complete. File size = ${archSize} bytes`);
 
             if (this.#verbose) {
@@ -149,7 +164,9 @@ export default class Watcher {
         }
 
         if (process.stdout.isTTY) {
-            this.#logger.log(`To exit watch mode - press ${chalk.cyanBright('q')}, ${chalk.cyanBright('ctrl-d')} or ${chalk.cyanBright('ctrl-c')}`);
+            this.#logger.log(
+                `To exit watch mode - press ${chalk.cyanBright('q')}, ${chalk.cyanBright('ctrl-d')} or ${chalk.cyanBright('ctrl-c')}`
+            );
             this.#logger.log(`To force rebuild   - press ${chalk.cyanBright('r')}`);
             this.#logger.log(`To show this help  - press ${chalk.cyanBright('?')}`);
         } else {
@@ -175,7 +192,9 @@ export default class Watcher {
                 }
                 if (!this.#onForceRebuild) return;
                 this.#rebuilding = true;
-                this.#onForceRebuild().finally(() => { this.#rebuilding = false });
+                this.#onForceRebuild().finally(() => {
+                    this.#rebuilding = false;
+                });
             } else if (chunk === '?') {
                 this.#printStartBanner();
             }

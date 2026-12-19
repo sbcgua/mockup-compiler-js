@@ -6,6 +6,23 @@ coverageSkipTestFiles = true
 # Enforce a 7-day cooldown (in seconds)
 minimumReleaseAge = 604800
 
+[fmt]
+printWidth = 120
+tabWidth = 4
+useTabs = false
+semi = true
+singleQuote = true
+quoteProps = "preserve"
+trailingComma = "es5"
+bracketSpacing = true
+arrowParens = "avoid"
+objectWrap = "preserve"
+endOfLine = "auto"
+sortImports = false
+sortPackageJson = false
+jsdoc = false
+embeddedLanguageFormatting = "off"
+
 [lint]
 plugins = ["@stylistic/eslint-plugin"]
 

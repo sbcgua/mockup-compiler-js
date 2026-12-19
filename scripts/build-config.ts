@@ -16,7 +16,10 @@ export const binaryTargets = [
 ] as const;
 
 export async function readRootPackageInfo(): Promise<PackageInfo & { description?: string; license?: string }> {
-    return JSON.parse(await Bun.file('package.json').text()) as PackageInfo & { description?: string; license?: string };
+    return JSON.parse(await Bun.file('package.json').text()) as PackageInfo & {
+        description?: string;
+        license?: string;
+    };
 }
 
 export function prepareBuildDir(): void {

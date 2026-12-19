@@ -5,7 +5,6 @@ mock.module('node:fs', () => ({ default: fs, ...fs }));
 const { default: IncludeFileManager } = await import('./file-manager-includes.ts');
 
 describe('IncludeFileManager', () => {
-
     beforeEach(() => {
         vol.reset();
     });
@@ -15,12 +14,12 @@ describe('IncludeFileManager', () => {
             '/includes/INCLUDE1.txt': '1',
             '/includes/sub1/include2.txt': '2',
             '/includes/sub2/sub22/include3.txt': '3',
-            '/dest': null
+            '/dest': null,
         });
 
         const im = new IncludeFileManager({
             destDir: '/dest',
-            includeDir: '/includes'
+            includeDir: '/includes',
         });
         await im.processAll();
 
@@ -29,11 +28,13 @@ describe('IncludeFileManager', () => {
             ['sub1/include2.txt', undefined],
             ['sub2/sub22/include3.txt', undefined],
         ]);
+        // prettier-ignore
         expect(im.testObjectList).toEqual([
             'include1.txt',
             'sub1/include2.txt',
             'sub2/sub22/include3.txt',
         ]);
+        // prettier-ignore
         expect(im.srcDirs).toEqual([
             '/includes',
             '/includes/sub1',
@@ -54,12 +55,12 @@ describe('IncludeFileManager', () => {
             '/includes/INCLUDE1.txt': '1',
             '/includes/SUB1/INCLUDE2.txt': '2',
             '/includes/SUB2/SUB22/INCLUDE3.txt': '3',
-            '/dest': null
+            '/dest': null,
         });
 
         const im = new IncludeFileManager({
             destDir: '/dest',
-            includeDir: '/includes'
+            includeDir: '/includes',
         });
         await im.processAll();
 
@@ -68,11 +69,13 @@ describe('IncludeFileManager', () => {
             ['SUB1/INCLUDE2.txt', undefined],
             ['SUB2/SUB22/INCLUDE3.txt', undefined],
         ]);
+        // prettier-ignore
         expect(im.testObjectList).toEqual([
             'include1.txt',
             'sub1/include2.txt',
             'sub2/sub22/include3.txt',
         ]);
+        // prettier-ignore
         expect(im.srcDirs).toEqual([
             '/includes',
             '/includes/SUB1',
@@ -93,13 +96,13 @@ describe('IncludeFileManager', () => {
             '/includes/INCLUDE1.txt': '1',
             '/includes/sub1/include2.txt': '2',
             '/includes/sub2/sub22/include3.txt': '3',
-            '/dest': null
+            '/dest': null,
         });
 
         const im = new IncludeFileManager({
             destDir: '/dest',
             includeDir: '/includes',
-            withHashing: true
+            withHashing: true,
         });
         await im.processAll();
 
@@ -108,6 +111,7 @@ describe('IncludeFileManager', () => {
             ['sub1/include2.txt', 'da4b9237bacccdf19c0760cab7aec4a8359010b0'],
             ['sub2/sub22/include3.txt', '77de68daecd823babbb58edb1c8e14d7106e83bb'],
         ]);
+        // prettier-ignore
         expect(im.srcDirs).toEqual([
             '/includes',
             '/includes/sub1',
@@ -126,13 +130,13 @@ describe('IncludeFileManager', () => {
     test('should copy one file update hash', async () => {
         vol.fromJSON({
             '/includes/INCLUDE1.txt': '1',
-            '/dest': null
+            '/dest': null,
         });
 
         const im = new IncludeFileManager({
             destDir: '/dest',
             includeDir: '/includes',
-            withHashing: true
+            withHashing: true,
         });
         await im.processAll();
 
@@ -146,6 +150,7 @@ describe('IncludeFileManager', () => {
             ['INCLUDE1.txt', 'c032adc1ff629c9b66f22749ad667e6beadf144b'],
             ['INCLUDE2.txt', '23eb4d3f4155395a74e9d534f97ff4c1908f5aac'],
         ]);
+        // prettier-ignore
         expect(im.srcDirs).toEqual([
             '/includes',
         ]);
@@ -160,13 +165,13 @@ describe('IncludeFileManager', () => {
     test('should copy one file and update dirs', async () => {
         vol.fromJSON({
             '/includes/INCLUDE1.txt': '1',
-            '/dest': null
+            '/dest': null,
         });
 
         const im = new IncludeFileManager({
             destDir: '/dest',
             includeDir: '/includes',
-            withHashing: true
+            withHashing: true,
         });
         await im.processAll();
 
@@ -179,6 +184,7 @@ describe('IncludeFileManager', () => {
             ['INCLUDE1.txt', '356a192b7913b04c54574d18c28d46e6395428ab'],
             ['sub1/include2.txt', 'da4b9237bacccdf19c0760cab7aec4a8359010b0'],
         ]);
+        // prettier-ignore
         expect(im.srcDirs).toEqual([
             '/includes',
             '/includes/sub1',
@@ -194,13 +200,13 @@ describe('IncludeFileManager', () => {
     test('should throw on file with another root', async () => {
         vol.fromJSON({
             '/includes/INCLUDE1.txt': '1',
-            '/dest': null
+            '/dest': null,
         });
 
         const im = new IncludeFileManager({
             destDir: '/dest',
             includeDir: '/includes',
-            withHashing: true
+            withHashing: true,
         });
         await im.processAll();
 
@@ -208,10 +214,11 @@ describe('IncludeFileManager', () => {
     });
 
     test('should fail on wrong params', () => {
-        const initiationFn = () => new IncludeFileManager({
-            destDir: '/dest',
-            includeDir: '/includes'
-        });
+        const initiationFn = () =>
+            new IncludeFileManager({
+                destDir: '/dest',
+                includeDir: '/includes',
+            });
 
         expect(initiationFn).toThrowError('Include dir');
         vol.mkdirSync('/includes');
@@ -230,7 +237,7 @@ describe('IncludeFileManager', () => {
 
         const im = new IncludeFileManager({
             destDir: '/dest',
-            includeDir: '/includes'
+            includeDir: '/includes',
         });
         const onEmit = vi.fn();
         im.on('item-processed', onEmit);
@@ -242,5 +249,4 @@ describe('IncludeFileManager', () => {
             [{ name: 'sub2/sub22/include3.txt' }],
         ]);
     });
-
 });

@@ -5,7 +5,7 @@ const MOCK = [
     { A: 'Bohdan', B: '01.09.2018', c: '15.00' },
     { A: 'Olena', B: '02.09.2018', c: '16.37' },
 ];
-Object.defineProperty(MOCK, '__columns__', {value: ['A', 'B', 'c'], enumerable: false});
+Object.defineProperty(MOCK, '__columns__', { value: ['A', 'B', 'c'], enumerable: false });
 
 describe('stringifyWithTabs', () => {
     test('basic test', () => {

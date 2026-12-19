@@ -16,7 +16,7 @@ describe('SimpleSha1Stream', () => {
         s1.pipe(sha1);
         sha1.pipe(s2);
 
-        const promise = new Promise((resolve) => {
+        const promise = new Promise(resolve => {
             s2.on('finish', () => resolve(sha1.digest()));
         });
 

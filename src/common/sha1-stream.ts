@@ -13,7 +13,11 @@ export default class SimpleSHA1Stream extends PassThrough {
         return this.hash.digest().toString('hex');
     }
 
-    _transform(chunk: Buffer | string, encoding: BufferEncoding, done: (error?: Error | null, data?: Buffer | string) => void): void {
+    _transform(
+        chunk: Buffer | string,
+        encoding: BufferEncoding,
+        done: (error?: Error | null, data?: Buffer | string) => void
+    ): void {
         this.hash.update(chunk);
         this.push(chunk);
         done();

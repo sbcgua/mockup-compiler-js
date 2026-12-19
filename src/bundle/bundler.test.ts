@@ -39,19 +39,19 @@ describe('Bundler', () => {
         mockWriteStream = {
             on: vi.fn().mockReturnThis(),
             errored: false,
-            bytesWritten: 1024
+            bytesWritten: 1024,
         };
         mockFs.createWriteStream.mockReturnValue(mockWriteStream);
 
         // Mock read stream
         mockReadStream = new Readable({
-            read() {}
+            read() {},
         });
         mockFs.createReadStream.mockReturnValue(mockReadStream);
 
         // Mock memfs
         mockMemfs = {
-            createReadStream: vi.fn().mockReturnValue(mockReadStream)
+            createReadStream: vi.fn().mockReturnValue(mockReadStream),
         };
 
         // Default bundler config
@@ -59,10 +59,10 @@ describe('Bundler', () => {
             sourceDir: '/source',
             bundlePath: '/bundle/output.bundle',
             memfs: null,
-            bundleFn: vi.fn((itemGenerator) => {
+            bundleFn: vi.fn(itemGenerator => {
                 // Simulate what a real bundler function would do - iterate over the generator
                 Array.from(itemGenerator());
-            })
+            }),
         };
 
         // Mock file system operations
@@ -193,10 +193,7 @@ describe('Bundler', () => {
 
             await bundler.bundle(['file1.txt']);
 
-            expect(bundlerConfig.bundleFn).toHaveBeenCalledWith(
-                expect.any(Function),
-                mockWriteStream
-            );
+            expect(bundlerConfig.bundleFn).toHaveBeenCalledWith(expect.any(Function), mockWriteStream);
         });
 
         test('should return bytes written on successful bundling', async () => {

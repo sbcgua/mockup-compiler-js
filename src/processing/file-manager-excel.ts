@@ -47,13 +47,31 @@ export default class ExcelFileManager extends FileManagerBase {
     #pattern: string[];
     #destFs: WritableFsLike;
 
-    get fileHashMap(): Map<string, string | undefined> { return this.#fileHashMap }
-    get mockHashMap(): Map<string, string | undefined> { return this.#mockHashMap }
-    get testObjectList(): string[] { return [...this.#mockList] }
-    get srcDirs(): string[] { return [this.#srcDir] }
+    get fileHashMap(): Map<string, string | undefined> {
+        return this.#fileHashMap;
+    }
+    get mockHashMap(): Map<string, string | undefined> {
+        return this.#mockHashMap;
+    }
+    get testObjectList(): string[] {
+        return [...this.#mockList];
+    }
+    get srcDirs(): string[] {
+        return [this.#srcDir];
+    }
 
-    constructor({ srcDir, destDir, withHashing = false, mockExtractor, mockProcessor, pattern, memfs }: ExcelFileManagerParams) {
-        assert(typeof destDir === 'string' && typeof mockExtractor === 'function' && typeof mockProcessor === 'function');
+    constructor({
+        srcDir,
+        destDir,
+        withHashing = false,
+        mockExtractor,
+        mockProcessor,
+        pattern,
+        memfs,
+    }: ExcelFileManagerParams) {
+        assert(
+            typeof destDir === 'string' && typeof mockExtractor === 'function' && typeof mockProcessor === 'function'
+        );
         super();
         this.#srcDir = srcDir;
         this.#destDir = destDir;
@@ -84,7 +102,8 @@ export default class ExcelFileManager extends FileManagerBase {
     async processAll(): Promise<void> {
         if (this.#fileHashMap.size > 0) throw Error('Cannot processAll twice');
 
-        const files = fs.readdirSync(this.#srcDir)
+        const files = fs
+            .readdirSync(this.#srcDir)
             .filter(fileName => this.isFileRelevant(fileName))
             .map(fileName => path.join(this.#srcDir, fileName));
 
@@ -120,8 +139,9 @@ export default class ExcelFileManager extends FileManagerBase {
     }
 
     async #processParsedMocks(parsedMocks: WorkbookMocks, targetDirName: string): Promise<string[]> {
-        const promises = Object.entries(parsedMocks)
-            .map(([mockName, mockCells]) => this.#processMock(targetDirName, mockName, mockCells));
+        const promises = Object.entries(parsedMocks).map(([mockName, mockCells]) =>
+            this.#processMock(targetDirName, mockName, mockCells)
+        );
         return await Promise.all(promises);
     }
 

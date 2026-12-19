@@ -17,9 +17,7 @@ function findSheetsToSave(wb: WorkbookLike): string[] {
         if (!contents.length) throw Error('Contents does not contain entries');
         if (contents.__columns__.length < 2) throw Error('Contents must have at least 2 columns');
         const [attrSheet, attrDoSave] = contents.__columns__;
-        sheetsToSave = contents
-            .filter(item => Boolean(item[attrDoSave]))
-            .map(item => String(item[attrSheet]));
+        sheetsToSave = contents.filter(item => Boolean(item[attrDoSave])).map(item => String(item[attrSheet]));
     } else {
         sheetsToSave = [...sheets];
     }

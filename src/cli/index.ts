@@ -96,7 +96,7 @@ async function bootstrap(): Promise<void> {
     commander.addCommand(validateCommand);
     commander.addCommand(compileCommand, { isDefault: true });
 
-    process.on('unhandledRejection', (reason) => {
+    process.on('unhandledRejection', reason => {
         if (!commander.opts().quiet) {
             console.error('[CRASH] unhandledRejection:', reason);
         }

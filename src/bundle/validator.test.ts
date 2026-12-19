@@ -23,18 +23,20 @@ async function loadValidator() {
 describe('validateBundleFile', () => {
     test('should accept a valid text bundle', async () => {
         mockFs.existsSync.mockReturnValue(true);
-        mockFs.readFileSync.mockReturnValue([
-            '!!MOCKUP-LOADER-FORMAT 1.0',
-            '',
-            '!!FILE /test/file1.txt text 2',
-            'COL1\tCOL2',
-            'A\tB',
-            '',
-            '!!FILE /test/file2.txt text 1',
-            'VALUE',
-            '',
-            '!!FILE-COUNT 2',
-        ].join('\n'));
+        mockFs.readFileSync.mockReturnValue(
+            [
+                '!!MOCKUP-LOADER-FORMAT 1.0',
+                '',
+                '!!FILE /test/file1.txt text 2',
+                'COL1\tCOL2',
+                'A\tB',
+                '',
+                '!!FILE /test/file2.txt text 1',
+                'VALUE',
+                '',
+                '!!FILE-COUNT 2',
+            ].join('\n')
+        );
 
         const { validateBundleFile } = await loadValidator();
 
@@ -43,14 +45,9 @@ describe('validateBundleFile', () => {
 
     test('should throw on malformed file header', async () => {
         mockFs.existsSync.mockReturnValue(true);
-        mockFs.readFileSync.mockReturnValue([
-            '!!MOCKUP-LOADER-FORMAT 1.0',
-            '',
-            '!!FILE /test/file1.txt',
-            'VALUE',
-            '',
-            '!!FILE-COUNT 1',
-        ].join('\n'));
+        mockFs.readFileSync.mockReturnValue(
+            ['!!MOCKUP-LOADER-FORMAT 1.0', '', '!!FILE /test/file1.txt', 'VALUE', '', '!!FILE-COUNT 1'].join('\n')
+        );
 
         const { validateBundleFile } = await loadValidator();
 
@@ -59,15 +56,17 @@ describe('validateBundleFile', () => {
 
     test('should return warning text for trailing content after file count', async () => {
         mockFs.existsSync.mockReturnValue(true);
-        mockFs.readFileSync.mockReturnValue([
-            '!!MOCKUP-LOADER-FORMAT 1.0',
-            '',
-            '!!FILE /test/file1.txt text 1',
-            'VALUE',
-            '',
-            '!!FILE-COUNT 1',
-            'TRAILING',
-        ].join('\n'));
+        mockFs.readFileSync.mockReturnValue(
+            [
+                '!!MOCKUP-LOADER-FORMAT 1.0',
+                '',
+                '!!FILE /test/file1.txt text 1',
+                'VALUE',
+                '',
+                '!!FILE-COUNT 1',
+                'TRAILING',
+            ].join('\n')
+        );
 
         const { validateBundleFile } = await loadValidator();
 

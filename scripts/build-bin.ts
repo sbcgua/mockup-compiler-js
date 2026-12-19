@@ -4,7 +4,12 @@ import { buildBundle } from './build-bundle.ts';
 
 function resolveTargets() {
     if (!existsSync('build-only')) return binaryTargets;
-    const allowed = new Set(readFileSync('build-only', 'utf8').split(/\r?\n/).map(l => l.trim()).filter(Boolean));
+    const allowed = new Set(
+        readFileSync('build-only', 'utf8')
+            .split(/\r?\n/)
+            .map(l => l.trim())
+            .filter(Boolean)
+    );
     return binaryTargets.filter(t => allowed.has(t.target));
 }
 
@@ -24,13 +29,13 @@ async function buildExecutables(): Promise<void> {
                 outfile: targetConfig.outfile,
                 windows: targetConfig.target.startsWith('bun-windows')
                     ? {
-                        icon: 'docs/images/mc-icon.ico',
-                        title: 'Mockup Compiler',
-                        publisher: 'Alexander Tsybulsky',
-                        version: packageInfo.version,
-                        description: packageInfo.description,
-                        copyright: packageInfo.license,
-                    }
+                          icon: 'docs/images/mc-icon.ico',
+                          title: 'Mockup Compiler',
+                          publisher: 'Alexander Tsybulsky',
+                          version: packageInfo.version,
+                          description: packageInfo.description,
+                          copyright: packageInfo.license,
+                      }
                     : undefined,
             },
             target: 'bun',

@@ -21,17 +21,17 @@ describe('bundler-functions', () => {
             on: vi.fn(),
             pipe: vi.fn(),
             append: vi.fn(),
-            finalize: vi.fn().mockResolvedValue(undefined)
+            finalize: vi.fn().mockResolvedValue(undefined),
         };
         archiverMock.mockReturnValue(mockArchive);
 
         // Mock output stream
         mockOutputStream = {
-            write: vi.fn((chunk) => {
+            write: vi.fn(chunk => {
                 outputText += chunk;
             }),
             end: vi.fn(),
-            destroy: vi.fn()
+            destroy: vi.fn(),
         };
         outputText = '';
 
@@ -55,7 +55,7 @@ describe('bundler-functions', () => {
                     }
                 }),
                 pipe: vi.fn(),
-                resume: vi.fn()
+                resume: vi.fn(),
             };
 
             const itemGenerator = function* () {
@@ -89,7 +89,7 @@ describe('bundler-functions', () => {
                 read() {
                     this.push('test content');
                     this.push(null);
-                }
+                },
             });
 
             const itemGenerator = function* () {
@@ -122,7 +122,7 @@ describe('bundler-functions', () => {
             };
 
             // Mock archiver.append to simulate stream ending
-            mockArchive.append.mockImplementation((stream) => {
+            mockArchive.append.mockImplementation(stream => {
                 if (stream.on) {
                     setImmediate(() => stream.emit?.('end'));
                 }
@@ -131,10 +131,7 @@ describe('bundler-functions', () => {
             await buildTextZipBundle(itemGenerator, mockOutputStream);
 
             expect(archiverMock).toHaveBeenCalledWith('zip', { zlib: { level: 9 } });
-            expect(mockArchive.append).toHaveBeenCalledWith(
-                expect.anything(),
-                { name: 'bundle.txt' }
-            );
+            expect(mockArchive.append).toHaveBeenCalledWith(expect.anything(), { name: 'bundle.txt' });
         });
     });
 });

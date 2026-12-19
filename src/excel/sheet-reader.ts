@@ -50,7 +50,7 @@ const CONVERTERS: Record<'d' | 'f', { default: SheetCellValue; func: (value: unk
     },
     f: {
         default: 0,
-        func: value => value ? Number.parseFloat(String(value)) : 0,
+        func: value => (value ? Number.parseFloat(String(value)) : 0),
     },
 };
 
@@ -118,7 +118,7 @@ export function sheetToJson(sheet: WorkSheet | null, opts?: SheetToJsonOptions):
 
     if (trimOnEmptyHeader) {
         const firstEmptyColIndex = columns.findIndex(item => !item.name);
-        if (firstEmptyColIndex > 0 && (firstEmptyColIndex - 1 < range.e.c - range.s.c)) {
+        if (firstEmptyColIndex > 0 && firstEmptyColIndex - 1 < range.e.c - range.s.c) {
             range.e.c = range.s.c + firstEmptyColIndex - 1;
         }
     }
@@ -148,9 +148,7 @@ export function sheetToJson(sheet: WorkSheet | null, opts?: SheetToJsonOptions):
                 if (!'sbne'.includes(cell.t)) throw Error(`unrecognized type ${cell.t}`);
                 if (cell.t === 'e') continue;
 
-                row[column.name ?? ''] = column.converter
-                    ? column.converter(cell.v)
-                    : formatCell(cell, formatters);
+                row[column.name ?? ''] = column.converter ? column.converter(cell.v) : formatCell(cell, formatters);
                 if (cell.v) isEmpty = false;
             }
 

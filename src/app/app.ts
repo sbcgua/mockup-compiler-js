@@ -118,7 +118,13 @@ export default class App {
         }
     }
 
-    #setupExcelFileManager({ eol, skipFieldsStartingWith, pattern, srcDir, destDir }: SetupExcelFileManagerParams): ExcelFileManager {
+    #setupExcelFileManager({
+        eol,
+        skipFieldsStartingWith,
+        pattern,
+        srcDir,
+        destDir,
+    }: SetupExcelFileManagerParams): ExcelFileManager {
         const fileProcessor = new ExcelFileManager({
             srcDir,
             destDir,
@@ -167,6 +173,7 @@ export default class App {
     }
 
     #chooseBundleFormat(bundleFormat: BundleFormat): BundlerFunction {
+        // prettier-ignore
         switch (bundleFormat) {
             case 'text': return buildTextBundle;
             case 'text+zip': return buildTextZipBundle;

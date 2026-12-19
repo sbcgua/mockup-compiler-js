@@ -9,13 +9,15 @@ type BundlerParams = {
     bundleFn: BundlerFunction;
 };
 
-function createItemGenerator(sourceDir: string, fileList: string[], memfs?: ReadableFsLike | null): BundleItemGenerator {
+function createItemGenerator(
+    sourceDir: string,
+    fileList: string[],
+    memfs?: ReadableFsLike | null
+): BundleItemGenerator {
     return function* () {
         for (const name of fileList) {
             const filePath = path.join(sourceDir, name);
-            const readStream = memfs
-                ? memfs.createReadStream(filePath)
-                : fs.createReadStream(filePath);
+            const readStream = memfs ? memfs.createReadStream(filePath) : fs.createReadStream(filePath);
             yield { name, readStream };
         }
     };
@@ -50,7 +52,7 @@ export class Bundler implements BundlerContract {
         const itemGenerator = createItemGenerator(this.#sourceDir, sortedFileList, this.#memfs);
 
         const worker = new Promise<number>((resolve, reject) => {
-            ostr.on('close', () => ostr.errored ? reject(ostr.errored) : resolve(ostr.bytesWritten));
+            ostr.on('close', () => (ostr.errored ? reject(ostr.errored) : resolve(ostr.bytesWritten)));
             ostr.on('error', reject);
             void this.#bundlerFn(itemGenerator, ostr);
         });
@@ -58,5 +60,7 @@ export class Bundler implements BundlerContract {
         return await worker;
     }
 
-    get bundlePath(): string { return this.#bundlePath }
+    get bundlePath(): string {
+        return this.#bundlePath;
+    }
 }

@@ -68,6 +68,10 @@ Use Bun 1.5.0 or newer for development. Run `bun install --frozen-lockfile` and
 in `bunfig.toml`, including the former recommended rules' error levels and test
 exceptions. Use `bun lint --fix` to apply lint fixes.
 
+`bun run fmt:check` checks TypeScript formatting without changing files.
+`bun fmt` rewrites TypeScript files in `src` and `scripts` using the formatting
+options in `bunfig.toml`.
+
 More dev notes in [NOTES.md](./NOTES.md).
 
 ## Running

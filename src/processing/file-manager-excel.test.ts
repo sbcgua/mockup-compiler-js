@@ -45,6 +45,7 @@ describe('ExcelFileManager', () => {
 
     function createMockExtractor(): MockedExtractor {
         // receive excel "signature", return "data" of sheets
+        // prettier-ignore
         const mocks = new Map([
             ['excelblob1', {
                 mock1: {data: 'a'},
@@ -97,15 +98,18 @@ describe('ExcelFileManager', () => {
 
         await fm.processAll();
 
+        // prettier-ignore
         expect(mockExtractor.mock.calls).toEqual([
             [ 'excelblob1' ],
             [ 'excelblob2' ],
         ]);
+        // prettier-ignore
         expect(mockProcessor.mock.calls).toEqual([
             [ {data: 'a'} ],
             [ {data: 'b'} ],
             [ {data: 'c'} ],
         ]);
+        // prettier-ignore
         expect(fm.testObjectList).toEqual([
             'source1/mock1.txt',
             'source1/mock2.txt',
@@ -134,15 +138,18 @@ describe('ExcelFileManager', () => {
 
         await fm.processAll();
 
+        // prettier-ignore
         expect(mockExtractor.mock.calls).toEqual([
             [ 'excelblob1' ],
             [ 'excelblob2' ],
         ]);
+        // prettier-ignore
         expect(mockProcessor.mock.calls).toEqual([
             [ {data: 'a'} ],
             [ {data: 'b'} ],
             [ {data: 'c'} ],
         ]);
+        // prettier-ignore
         expect(fm.testObjectList).toEqual([
             'source1/mock1.txt',
             'source1/mock2.txt',
@@ -175,6 +182,7 @@ describe('ExcelFileManager', () => {
         fm.on('item-processed', onMock);
         await fm.processAll();
 
+        // prettier-ignore
         expect(onStart.mock.calls).toEqual([
             [{ name: 'source1.xlsx'}],
             [{ name: 'source2.xlsx'}],
@@ -200,9 +208,11 @@ describe('ExcelFileManager', () => {
         mockProcessor.mockClear();
         await fm.processOneFile('/mocks/source2.xlsx');
 
+        // prettier-ignore
         expect(mockExtractor.mock.calls).toEqual([
             [ 'excelblob3' ],
         ]);
+        // prettier-ignore
         expect(mockProcessor.mock.calls).toEqual([
             [ {data: 'c'} ],
             [ {data: 'd'} ],
@@ -241,9 +251,11 @@ describe('ExcelFileManager', () => {
         mockProcessor.mockClear();
         await fm.processOneFile('/mocks/source2.xlsx');
 
+        // prettier-ignore
         expect(mockExtractor.mock.calls).toEqual([
             [ 'excelblob3' ],
         ]);
+        // prettier-ignore
         expect(mockProcessor.mock.calls).toEqual([
             [ {data: 'c'} ],
             [ {data: 'd'} ],
@@ -290,5 +302,4 @@ describe('ExcelFileManager', () => {
         vol.mkdirSync('/dest');
         expect(initiationFn).not.toThrowError();
     });
-
 });

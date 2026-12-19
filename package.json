@@ -20,6 +20,8 @@
     "testrun:tz": "bun src/cli/index.ts -c test-sample/.mock-config.json --bundle-format text+zip -z ../_dest/build-tz.zip",
     "testrun:tm:validate": "bun run testrun:tm && bun src/cli/index.ts validate _dest/build.txt",
     "lint": "bun lint \"src/**/*.ts\" \"scripts/**/*.ts\"",
+    "fmt": "bun fmt \"src/**/*.ts\" \"scripts/**/*.ts\"",
+    "fmt:check": "bun fmt --check",
     "build": "bun run build:bundle && bun run build:bin",
     "build:bin": "bun scripts/build-bin.ts",
     "build:bundle": "bun scripts/build-bundle.ts"

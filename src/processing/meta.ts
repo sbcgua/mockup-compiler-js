@@ -38,8 +38,12 @@ export default class MetaCalculator implements MetaCalculatorContract {
         this.#metaFilePath = path.join(destDir, this.metaSrcFileName);
     }
 
-    get metaSrcFileName(): string { return '.meta/src_files' }
-    get metaDirName(): string { return '.meta' }
+    get metaSrcFileName(): string {
+        return '.meta/src_files';
+    }
+    get metaDirName(): string {
+        return '.meta';
+    }
 
     buildAndSave(): Promise<void> {
         if (!this.#destFs.existsSync(this.#metaDir)) this.#destFs.mkdirSync(this.#metaDir);
@@ -57,8 +61,8 @@ export default class MetaCalculator implements MetaCalculatorContract {
         const convertToArrayAndAddType = (
             map: Map<string, string | undefined> | null,
             type: MetaRow['type']
-        ): [string, string | undefined, MetaRow['type']][] => [...(map?.entries() ?? [])]
-            .map(([file, sha1]) => [slash(file), sha1, type]);
+        ): [string, string | undefined, MetaRow['type']][] =>
+            [...(map?.entries() ?? [])].map(([file, sha1]) => [slash(file), sha1, type]);
 
         const allFiles: [string, string | undefined, MetaRow['type']][] = [
             ...convertToArrayAndAddType(this.#excelFileManager.fileHashMap, 'X'),

@@ -31,19 +31,19 @@ export class ModuleMocker {
 
     async mock(modulePath: string, renderMocks: () => Record<string, unknown>) {
         const original = {
-            ...(await import(modulePath))
+            ...(await import(modulePath)),
         };
         const mocks = renderMocks();
         const result = {
             ...original,
-            ...mocks
+            ...mocks,
         };
         mock.module(modulePath, () => result);
 
         this.mocks.push({
             clear: () => {
                 mock.module(modulePath, () => original);
-            }
+            },
         });
     }
 

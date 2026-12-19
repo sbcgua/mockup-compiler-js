@@ -23,10 +23,18 @@ export default class IncludeFileManager extends FileManagerBase {
     #withHashing: boolean;
     #destFs: WritableFsLike;
 
-    get fileHashMap(): Map<string, string | undefined> { return this.#fileHashMap }
-    get mockHashMap(): null { return null }
-    get testObjectList(): string[] { return [...this.#fileHashMap.keys()].map(file => file.toLowerCase()) }
-    get srcDirs(): string[] { return [...this.#includeDirs] }
+    get fileHashMap(): Map<string, string | undefined> {
+        return this.#fileHashMap;
+    }
+    get mockHashMap(): null {
+        return null;
+    }
+    get testObjectList(): string[] {
+        return [...this.#fileHashMap.keys()].map(file => file.toLowerCase());
+    }
+    get srcDirs(): string[] {
+        return [...this.#includeDirs];
+    }
 
     constructor({ destDir, includeDir, withHashing = false, memfs }: IncludeFileManagerParams) {
         assert(typeof destDir === 'string' && typeof includeDir === 'string');
@@ -55,7 +63,8 @@ export default class IncludeFileManager extends FileManagerBase {
 
     async processOneFile(filepath: string): Promise<void> {
         assert(typeof filepath === 'string');
-        if (!filepath.startsWith(this.#includeRoot)) throw Error(`file path must be relative to includeRoot ${filepath}`);
+        if (!filepath.startsWith(this.#includeRoot))
+            throw Error(`file path must be relative to includeRoot ${filepath}`);
 
         const relativePath = path.relative(this.#includeRoot, filepath);
         const destPath = path.join(this.#destDir, relativePath.toLowerCase());
@@ -77,9 +86,7 @@ export default class IncludeFileManager extends FileManagerBase {
             const srcPath = path.join(srcDir, fileName);
             const dstPath = path.join(destDir, fileName.toLowerCase());
             const attrs = fs.lstatSync(srcPath);
-            promises.push(attrs.isDirectory()
-                ? this.#copyDir(srcPath, dstPath)
-                : this.#copyFile(srcPath, dstPath));
+            promises.push(attrs.isDirectory() ? this.#copyDir(srcPath, dstPath) : this.#copyFile(srcPath, dstPath));
         }
         await Promise.all(promises);
     }

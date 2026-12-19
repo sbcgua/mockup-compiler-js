@@ -29,7 +29,7 @@ function readConfigFile(confPath: string, { optional = false }: { optional?: boo
 }
 
 function postProcessConfig(config: RawConfig, rootDir: string): void {
-    const absolutize = (p: string): string => path.isAbsolute(p) ? p : path.join(rootDir, p);
+    const absolutize = (p: string): string => (path.isAbsolute(p) ? p : path.join(rootDir, p));
     const absolutizePath = (dir: 'sourceDir' | 'destDir' | 'bundlePath'): void => {
         const value = config[dir];
         if (value) config[dir] = absolutize(value);
@@ -81,7 +81,8 @@ const configScheme: { properties: Record<ConfigPropertyName, ConfigRule>; requir
 
 export function validateConfig(config: RawConfig): asserts config is AppConfig {
     if (!config.destDir && !config.inMemory) throw Error('Config or params must have "destDir" or enabled "inMemory"');
-    if (config.destDir && config.inMemory) throw Error('"destDir" and "inMemory" cannot be used together. Please use only one of them.');
+    if (config.destDir && config.inMemory)
+        throw Error('"destDir" and "inMemory" cannot be used together. Please use only one of them.');
     if (config.inMemory && !config.bundlePath) {
         throw Error('"inMemory" mode requires "bundlePath" to be set');
     }
@@ -105,6 +106,7 @@ export function validateConfig(config: RawConfig): asserts config is AppConfig {
 }
 
 export function readConfig(confPath?: string, overloads: ConfigOverloads | null = null): AppConfig {
+    // prettier-ignore
     const loadedConfig = confPath
         ? readConfigFile(confPath)
         : readConfigFile(CONFIG_DEFAULT_PATH, { optional: true });

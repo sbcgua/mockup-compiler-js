@@ -45,7 +45,9 @@ describe('Config Module', () => {
         test('should throw error if config file cannot be read', () => {
             const configPath = '/mock/config.json';
             const readFileSyncMock = vi.spyOn(fs, 'readFileSync');
-            readFileSyncMock.mockImplementation(() => { throw new Error('File not found') });
+            readFileSyncMock.mockImplementation(() => {
+                throw new Error('File not found');
+            });
             expect(() => readConfig(configPath)).toThrowError(/Could not read the config file:.*config\.json/);
         });
     });
@@ -61,7 +63,7 @@ describe('Config Module', () => {
             expect(() => validateConfig(mockCompleteConfig)).not.toThrow();
         });
         test('should validate with "commented" items', () => {
-            expect(() => validateConfig({...mockCompleteConfig, '#comment': 'This is a comment' })).not.toThrow();
+            expect(() => validateConfig({ ...mockCompleteConfig, '#comment': 'This is a comment' })).not.toThrow();
         });
 
         test('should throw error for missing required params', () => {
@@ -71,18 +73,26 @@ describe('Config Module', () => {
         });
 
         test('should throw error for unexpected params', () => {
-            const invalidConfig = { ...mockCompleteConfig, unexpectedParam: true } as RawConfig & { unexpectedParam: boolean };
-            expect(() => validateConfig(invalidConfig)).toThrowError('Config validation error: unexpected param "unexpectedParam"');
+            const invalidConfig = { ...mockCompleteConfig, unexpectedParam: true } as RawConfig & {
+                unexpectedParam: boolean;
+            };
+            expect(() => validateConfig(invalidConfig)).toThrowError(
+                'Config validation error: unexpected param "unexpectedParam"'
+            );
         });
 
         test('should throw error for invalid param types', () => {
             const invalidConfig = { ...mockCompleteConfig, sourceDir: 123 } as unknown as RawConfig;
-            expect(() => validateConfig(invalidConfig)).toThrowError('Config validation error: sourceDir must be String');
+            expect(() => validateConfig(invalidConfig)).toThrowError(
+                'Config validation error: sourceDir must be String'
+            );
         });
 
         test('should throw error for invalid eol value', () => {
             const invalidConfig = { ...mockCompleteConfig, eol: 'invalid' };
-            expect(() => validateConfig(invalidConfig)).toThrowError('Config validation error: eol must be "lf" or "crlf"');
+            expect(() => validateConfig(invalidConfig)).toThrowError(
+                'Config validation error: eol must be "lf" or "crlf"'
+            );
         });
     });
 });
