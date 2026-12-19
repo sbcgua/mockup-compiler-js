@@ -59,6 +59,17 @@ bun install -g mockup-compiler-js
 
 Alternatively, you can download a binary from [Releases](https://github.com/sbcgua/mockup-compiler-js/releases). The active binary build now uses Bun standalone executables, and you can build them locally with `bun run build:bundle` and `bun run build:bin` - the resulting binaries (Windows and Linux) are placed into the `_build` directory. The older Node SEA flow is archived under [docs/archive/node-sea](docs/archive/node-sea) for compatibility reference.
 
+### Development
+
+Use Bun 1.5.0 or newer for development. Run `bun install --frozen-lockfile` and
+`bun run verify` to lint, typecheck, test, and build the JavaScript bundle.
+
+`bun lint` (or `bun run lint`) uses Bun's built-in linter. Its configuration lives
+in `bunfig.toml`, including the former recommended rules' error levels and test
+exceptions. Use `bun lint --fix` to apply lint fixes.
+
+More dev notes in [NOTES.md](./NOTES.md).
+
 ## Running
 
 Typical params to specify: source directory (`-s`), build directory (`-d`), optionally includes directory (`-i`), optionally a path to the bundle file (`-z`). Example:
