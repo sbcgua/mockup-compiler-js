@@ -12,6 +12,7 @@ v1.3.2, 2026-12-19
 -------------------
 Emprace more bun features (those of 1.5 in particular):
 + bun fmt
++ bun compile (AOT)
 ! bun lint instead of eslint
 ! bun check instead of typescript (!)
 ! remove some of not so necessary deps
