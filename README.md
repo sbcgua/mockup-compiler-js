@@ -65,6 +65,9 @@ Use Bun 1.5.0 or newer for development. Run `bun install --frozen-lockfile` and
 `bun run verify` to lint, check formatting, typecheck, test, and build the
 JavaScript bundle.
 
+`bun run typecheck` uses Bun's built-in type checker and the project's
+`tsconfig.json`.
+
 `bun lint` (or `bun run lint`) uses Bun's built-in linter. Its configuration lives
 in `bunfig.toml`, including the former recommended rules' error levels and test
 exceptions. Use `bun lint --fix` to apply lint fixes.

@@ -9,7 +9,32 @@ and `typescript-eslint` are no longer dependencies. See Bun's
 [ESLint migration guide](https://bun.com/guides/lint/migrate-from-eslint).
 
 `bun lint --doctor` reports native rules, JavaScript plugin rules, and packages
-that are still needed. TypeScript remains installed for the `typecheck` script.
+that are still needed.
+
+## Bun type checker
+
+`bun run typecheck` now runs `bun check` instead of `tsc --noEmit`. The
+`typescript` dependency has been removed. Bun includes its type checker and
+standard library declarations; the existing `tsconfig.json` covers application
+sources, tests, and build scripts without changes. The `@types/bun`,
+`@types/node`, and library-specific declaration packages remain necessary.
+
+The runtime, tests, JavaScript bundle build, and standalone executable build use
+Bun directly. None imports the TypeScript compiler API or uses `tsc` to emit
+JavaScript or declaration files. The hand-written `src/types/index.d.ts` remains
+part of the project.
+
+Bun 1.5 follows TypeScript 7.1 semantics, rather than the removed TypeScript 5.9.3
+compiler. Both checkers passed before the switch; the existing strict settings,
+explicit environment types, and bundler module resolution work with Bun's
+checker. Bun's exact compiler version is available with
+`bun -p process.versions.typescript` and can change when Bun is upgraded.
+
+Editors still use their own TypeScript language service. Removing the local
+compiler means they will generally use their bundled version, so editor and
+CI diagnostics can differ. If a matching workspace language service becomes
+necessary, TypeScript can be installed again solely for editor integration.
+See Bun's [type-checking documentation](https://bun.com/docs/runtime/check).
 
 ## Bun formatter evaluation
 

@@ -10,7 +10,7 @@
   "scripts": {
     "test": "bun test",
     "test:watch": "bun --watch test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "verify": "bun run lint && bun run fmt:check && bun run typecheck && bun test && bun run build:bundle",
     "smoke:runtime": "bun run testrun && bun run testrun:tm",
     "testrun": "bun src/cli/index.ts -c test-sample/.mock-config.json",
@@ -48,7 +48,6 @@
     "@types/lodash-es": "^4.17.12",
     "@types/node": "^24.0.7",
     "@types/picomatch": "^4.0.2",
-    "deep-freeze": "0.0.1",
-    "typescript": "^5.8.3"
+    "deep-freeze": "0.0.1"
   }
 }
