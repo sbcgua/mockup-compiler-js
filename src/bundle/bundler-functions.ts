@@ -1,4 +1,4 @@
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import { PassThrough } from 'node:stream';
 import { TextBundler } from './mc-text-format.ts';
 import type { BundleItem, BundleItemGenerator, BundleOutputStream } from '../types/index';
@@ -23,7 +23,7 @@ function generatorFromArray(array: BundleItem[]): BundleItemGenerator {
 }
 
 export async function buildZipBundle(itemGenerator: BundleItemGenerator, ostr: BundleOutputStream): Promise<void> {
-    const archive = archiver('zip', { zlib: { level: 9 } });
+    const archive = new ZipArchive({ zlib: { level: 9 } });
     archive.on('warning', (err: Error) => {
         throw Object.assign(err, { _loc: 'zipFiles warning' });
     });

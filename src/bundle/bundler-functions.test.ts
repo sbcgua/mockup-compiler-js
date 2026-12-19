@@ -2,9 +2,9 @@
 import { test, expect, mock, vi, describe, beforeEach, afterEach } from 'bun:test';
 import { Readable } from 'node:stream';
 
-const archiverMock = vi.fn();
+const zipArchiveMock = vi.fn();
 
-mock.module('archiver', () => ({ default: archiverMock }));
+mock.module('archiver', () => ({ ZipArchive: zipArchiveMock }));
 
 const { buildZipBundle, buildTextBundle, buildTextZipBundle } = await import('./bundler-functions.ts');
 
@@ -23,7 +23,7 @@ describe('bundler-functions', () => {
             append: vi.fn(),
             finalize: vi.fn().mockResolvedValue(undefined),
         };
-        archiverMock.mockReturnValue(mockArchive);
+        zipArchiveMock.mockReturnValue(mockArchive);
 
         // Mock output stream
         mockOutputStream = {
@@ -64,7 +64,7 @@ describe('bundler-functions', () => {
 
             await buildZipBundle(itemGenerator, mockOutputStream);
 
-            expect(archiverMock).toHaveBeenCalledWith('zip', { zlib: { level: 9 } });
+            expect(zipArchiveMock).toHaveBeenCalledWith({ zlib: { level: 9 } });
             expect(mockArchive.pipe).toHaveBeenCalledWith(mockOutputStream);
             expect(mockArchive.append).toHaveBeenCalledWith(mockReadStream, { name: 'test.txt' });
             expect(mockArchive.finalize).toHaveBeenCalled();
@@ -77,7 +77,7 @@ describe('bundler-functions', () => {
 
             await buildZipBundle(itemGenerator, mockOutputStream);
 
-            expect(archiverMock).toHaveBeenCalledWith('zip', { zlib: { level: 9 } });
+            expect(zipArchiveMock).toHaveBeenCalledWith({ zlib: { level: 9 } });
             expect(mockArchive.append).not.toHaveBeenCalled();
             expect(mockArchive.finalize).toHaveBeenCalled();
         });
@@ -130,7 +130,7 @@ describe('bundler-functions', () => {
 
             await buildTextZipBundle(itemGenerator, mockOutputStream);
 
-            expect(archiverMock).toHaveBeenCalledWith('zip', { zlib: { level: 9 } });
+            expect(zipArchiveMock).toHaveBeenCalledWith({ zlib: { level: 9 } });
             expect(mockArchive.append).toHaveBeenCalledWith(expect.anything(), { name: 'bundle.txt' });
         });
     });

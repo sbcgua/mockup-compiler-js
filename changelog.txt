@@ -8,6 +8,15 @@ Legend
 + : added
 - : removed
 
+v1.3.2, 2026-12-19
+-------------------
+Emprace more bun features (those of 1.5 in particular):
++ bun fmt
+! bun lint instead of eslint
+! bun check instead of typescript (!)
+! remove some of not so necessary deps
+* update upgrade packages
+
 v1.3.1, 2026-12-19
 -------------------
 * Fix: excel issues `rename` event not `change` when watching files

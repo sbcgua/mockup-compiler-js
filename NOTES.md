@@ -54,8 +54,9 @@ case differences, punctuation, accented names, and equal normalized paths.
 It passed against both the original Lodash implementation and its replacement.
 
 `lodash-es` and `@types/lodash-es` have been removed; their unused transitive
-`@types/lodash` dependency is also gone. The separate `lodash` package remains
-an indirect dependency through `archiver` → `archiver-utils`.
+`@types/lodash` dependency is also gone. The separate `lodash` package initially
+remained through `archiver` → `archiver-utils`; the subsequent Archiver 8
+upgrade removed that remaining dependency too.
 
 ## Replacing Commander
 
@@ -85,6 +86,69 @@ Before migration, 45 parsing and CLI process tests passed against Commander;
 the same cases passed against its replacement. Additional tests cover invalid
 help options, help topics, unusual unknown flags, and filenames following `--`.
 `commander` is removed from the manifest and lockfile. `memfs` remains unchanged.
+
+## Dependency refresh (December 2026)
+
+Installed and verified: Archiver 8.0.0, Chalk 6.0.1, memfs 4.80.1,
+picomatch 4.0.7, `@types/archiver` 8.0.0, `@types/bun` 1.4.5,
+`@types/node` 26.6.12, and `@types/picomatch` 4.0.3. Bun typings follow
+the existing seven-day release cooldown, so the freshly released 1.5.0
+typings are deferred. The cooldown configuration is unchanged.
+
+SheetJS remains at 0.18.5 by explicit decision. Its upgrade to 0.20.3 is
+deferred for separate compatibility testing, as described below.
+
+- [Archiver 8](https://github.com/archiverjs/node-archiver/releases/tag/8.0.0)
+  switches to ESM and named archive classes. ZIP creation now uses
+  `new ZipArchive({ zlib: { level: 9 } })` instead of the removed default
+  factory. The unit-test mock uses the named constructor too. `append`,
+  `pipe`, event handling, and `finalize` retain the API used here.
+- [Chalk 6](https://github.com/chalk/chalk/releases/tag/v6.0.0) requires
+  Node 22 for Node execution. The project's default import, named styles,
+  and `chalk.level = 0` remain supported. Numeric `FORCE_COLOR` values are
+  now interpreted as exact color levels. Runtime and standalone builds
+  continue to use Bun.
+- memfs and picomatch remain within their existing major versions. The
+  file-manager tests and real disk/in-memory output passed with the newer
+  releases; no application API changes were needed.
+- SheetJS's npm `xlsx` package stops at 0.18.5. The official current release
+  would be installed from the versioned
+  [SheetJS tarball](https://docs.sheetjs.com/docs/getting-started/installation/nodejs/),
+  preserving the `xlsx` import name. This avoids a third-party republisher.
+  [Dense worksheets changed in 0.19](https://docs.sheetjs.com/docs/csf/sheet/),
+  but this project uses sparse worksheets. The
+  [date-handling overhaul in 0.20](https://docs.sheetjs.com/docs/csf/features/dates/)
+  needs output comparison against the existing XLSX and XML fixtures.
+  The parser still defaults to numeric date cells, matching the project's
+  current reader.
+- The newer Node and Bun declaration packages passed a full `bun check`.
+  Bun 1.5's declarations, when eligible, make `Bun.spawnSync().exitCode`
+  nullable to match signal termination at runtime; the CLI process tests
+  compare the value directly and do not assume it is always a number.
+
+Before changing the dependencies, disk ZIP, in-memory text, and text+ZIP
+fixture output was captured under the ignored
+`_mock_build_temp/dependency-upgrade-baseline` directory. Compare archive
+entry names, order, and uncompressed bytes all matched after the upgrade.
+The text bundle and metadata files were byte-for-byte identical too.
+
+Verification passed: frozen-lockfile installation; lint, formatting, type
+checking, all 140 tests, and the bundle build through `bun run verify`;
+the disk ZIP, in-memory text, and text+ZIP smoke runs; and the Windows
+standalone executable build. The JavaScript bundle and executable also passed
+version, help, and text-bundle validation checks. An additional 256 KiB
+binary include was compiled through disk storage, in-memory storage, the
+JavaScript bundle, and the executable; the extracted payload bytes and
+metadata agreed in all four cases.
+
+The existing real XLSX and XML fixtures cover simple strings and numbers.
+Date tests construct cell objects directly, and file-manager tests mock
+`XLSX.read`, so those tests alone cannot establish parser compatibility for
+dates. The reader detects dates using a slash in `cell.w`, converts serial
+values using a fixed 1899 epoch, and formats them using local date methods.
+Changes to date formatting or interpretation therefore need real-workbook
+tests, including relevant time zones and date formats, before accepting
+the SheetJS upgrade. No runtime comparison with 0.20.3 has been performed yet.
 
 ## Bun formatter evaluation
 
