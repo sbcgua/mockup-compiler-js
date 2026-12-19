@@ -2,11 +2,11 @@
 
 ## Project Overview
 
-The tool converts a set of excel files to a set of tab-delimited text-files and bundles them as zip or saves in a single text file. Each sheet of an Excel file becomes a separate text file. Such a bundle is then used as an integration unit test data source (for another tool, called mockup_loader). The processing parameters can be passed via the args or a dedicated json config.
+The tool converts a set of excel files to a set of tab-delimited text-files and bundles them into one single file (zip or the custom-formatted). Each sheet of an Excel file becomes a separate text file. The resulting bundle is then used as an integration unit test data source for another tool, called `mockup_loader`. The processing parameters can be passed via the args or a dedicated json config.
 
-Typical logic:
+Typical flow:
 
-1. Finds all `*.xlsx` in the given directory.
+1. Find all `*.xlsx` in the given directory.
 2. In each file, find the sheets to convert: by default, converts all sheets with names not starting with `-`.
 3. All the listed sheets are converted into tab-delimited text files in UTF8.
     - each sheet assumed to contain data, staring in A1 cell
@@ -22,10 +22,11 @@ Typical logic:
 
 ## Running
 
-Command line params are defined in @src/cli/args.ts
+Command line params are defined in `@src/cli/args.ts`.
+
 Importantly, the tool can also be run in the **watch mode** (`--watch` arg). In this case, after the first build, the tool starts watching the source files - if they change, it re-runs conversion on the changed file again and re-bundles them.
 
-The setting can be given in a config. By default the programs looks for the config in the current directory in file `.mock-config.json`. Optionally, can be referred with `-c` command opt. Example of the file:
+The setting can be given in a config. By default the programs looks for the config in the current directory in file `.mock-config.json`. Optionally, can be referred to with `-c` command opt. Example of the file:
 
 ```json
 {
@@ -44,22 +45,21 @@ The setting can be given in a config. By default the programs looks for the conf
 }
 ```
 
-- All params are optional except source and destination dirs
-- Params starting from `#` are ignored (this is more for testing and temp settings)
-- The paths are calculated relative to current work directory unless given as absolute paths
+- All params are optional except source and destination dirs.
+- Params starting from `#` are ignored (this is for testing and temp settings, as json does not allow comments).
+- The paths are calculated relative to current work directory unless given as absolute paths.
 - If `bundlePath` is not specified, zip/text bundle file will not be created, just tab-delimited texts.
 - `eol` - defines which end-of-line character to use: linux style (LF) or window style (CRLF).
 - `includes` - optionally defines a dir to directly copy files from, in addition to excel processing. *Currently supports only one include dir*.
-- `withMeta` instructs the compiler to create `.meta/src_files` with SHA1 hashes of source files (for integrity and compatibility with abap version of the tool)
+- `withMeta` instructs the compiler to create `.meta/src_files` with SHA1 hashes of source files (for integrity and compatibility with abap version of the tool).
 - `cleanDestDirOnStart` deletes the destination dir before file processing. Importantly, it does not cleans the dir in watch mode.
-- `skipFieldsStartingWith` - skips fields which start from the given symbol, by default it is `-`
+- `skipFieldsStartingWith` - skips fields which start from the given symbol, by default it is `-`.
 - `bundleFormat` - defines the format of the budle file:
   - `zip` (the default, if empty)
   - `text` (see [docs/text-bundle-format.md](docs/text-bundle-format.md))
   - `text+zip` - creates a text bundle and then zips it
 - `pattern` - is a glob pattern for Excel files. By default it is "*.xlsx", however the tool support all formats which are supported by the underlying library [sheetjs](https://www.npmjs.com/package/xlsx). The param can be a string or an array, e.g. `["*.xlsx", "*.xml"]`.
-- `inMemory` - don't create mocks on the disk (in `destDir`), instead stash them in memory and write only the bundle file.
-  - CLI equivalent: `--in-mem`
+- `inMemory` - don't create mocks on the disk (in `destDir`), instead stash them in memory and write only the bundle file. (CLI equivalent: `--in-mem`)
 
 The main CLI also provides `validate <file>` to check a generated text bundle.
 
