@@ -36,7 +36,6 @@
   "dependencies": {
     "archiver": "^7.0.1",
     "chalk": "^5.5.0",
-    "commander": "^14.0.0",
     "memfs": "^4.24.0",
     "picomatch": "^4.0.3",
     "xlsx": "^0.18.5"

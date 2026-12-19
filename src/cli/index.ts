@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
 
-import { Command } from 'commander';
 import chalk from 'chalk';
 
 import App from '../app/app.ts';
-import { argOptions, argsToConfig } from './args.ts';
+import { argsToConfig } from './args.ts';
+import { formatHelp, parseCommandLine } from './command-line.ts';
 import { readConfig } from './config.ts';
 import type { AppRuntimeConfig, CliArgs } from '../types/index';
 import { readPackageInfo } from './package-info.ts';
@@ -53,12 +53,6 @@ async function main(args: CliArgs): Promise<void> {
     }
 }
 
-function addCompileOptions(command: Command): void {
-    for (const [flags, description] of argOptions) {
-        command.option(flags, description);
-    }
-}
-
 async function runValidate(file: string): Promise<void> {
     try {
         const warning = validateBundleFile(file);
@@ -74,40 +68,32 @@ async function runValidate(file: string): Promise<void> {
 }
 
 async function bootstrap(): Promise<void> {
-    const commander = new Command();
-    const compileCommand = new Command('compile')
-        .description('Compile mockup bundle data (the default, runs even if unspecified)')
-        .action(() => {
-            // No-op, main logic is still initiated after parse.
-        });
-    const validateCommand = new Command('validate')
-        .argument('<file>')
-        .description('Validate text bundle file')
-        .action(async (file: string) => {
-            await runValidate(file);
-        });
-    let actualCommand: string | undefined;
+    let invocation: ReturnType<typeof parseCommandLine>;
+    try {
+        invocation = parseCommandLine(process.argv.slice(2));
+    } catch (error) {
+        console.error(`error: ${(error as Error).message}`);
+        process.exit(1);
+    }
 
-    addCompileOptions(commander);
-    commander.version(await readVersion());
-    commander.hook('preAction', (_thisCommand, actionCommand) => {
-        actualCommand = actionCommand.name();
-    });
-    commander.addCommand(validateCommand);
-    commander.addCommand(compileCommand, { isDefault: true });
+    if (invocation.command === 'help') {
+        console.log(formatHelp(invocation.topic));
+        return;
+    }
+    if (invocation.command === 'version') {
+        console.log(await readVersion());
+        return;
+    }
 
     process.on('unhandledRejection', reason => {
-        if (!commander.opts().quiet) {
+        if (!invocation.args.quiet) {
             console.error('[CRASH] unhandledRejection:', reason);
         }
         process.exit(1);
     });
 
-    await commander.parseAsync(process.argv);
-
-    if (actualCommand === 'compile') {
-        await main(commander.opts<CliArgs>());
-    }
+    if (invocation.command === 'validate') await runValidate(invocation.file);
+    else await main(invocation.args);
 }
 
 void bootstrap();

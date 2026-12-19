@@ -57,6 +57,35 @@ It passed against both the original Lodash implementation and its replacement.
 `@types/lodash` dependency is also gone. The separate `lodash` package remains
 an indirect dependency through `archiver` → `archiver-utils`.
 
+## Replacing Commander
+
+The CLI uses `node:util.parseArgs`, which is built into Bun, instead of
+Commander. `src/cli/args.ts` defines each option's type, alias, destination
+property, value label, and description in one table. `command-line.ts` uses
+that table for parsing and help output; `index.ts` handles output and command
+execution. Parsing itself does not print, exit, or perform file operations.
+See Bun's [argument parsing guide](https://bun.com/docs/guides/process/argv).
+
+Native tokenization handles grouped short options, attached values, repeated
+options, and `--`. Tokenization runs with `strict: false`, followed by explicit
+checks for unknown options, missing string values, and values supplied to
+boolean flags. This retains Commander's greedy required-value behaviour:
+`--source --quiet` means a source named `--quiet`, rather than enabling quiet
+mode. Command selection uses parsed positional arguments, so a config or
+source path named `validate`, `compile`, or `help` remains an option value.
+
+Default and explicit `compile`, `validate <file>`, negated options and their
+aliases, empty destination values, help, and version output are preserved.
+Unspecified boolean configuration overrides remain absent. `compile --help`
+now lists the compile options. The help layout and error wording are owned
+by the project; Commander's typo suggestions and exact precedence for help
+or version mixed with invalid arguments are not reproduced.
+
+Before migration, 45 parsing and CLI process tests passed against Commander;
+the same cases passed against its replacement. Additional tests cover invalid
+help options, help topics, unusual unknown flags, and filenames following `--`.
+`commander` is removed from the manifest and lockfile. `memfs` remains unchanged.
+
 ## Bun formatter evaluation
 
 The formatter configuration is based on all 43 TypeScript files in `src` and
