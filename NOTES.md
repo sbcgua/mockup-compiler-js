@@ -36,6 +36,27 @@ CI diagnostics can differ. If a matching workspace language service becomes
 necessary, TypeScript can be installed again solely for editor integration.
 See Bun's [type-checking documentation](https://bun.com/docs/runtime/check).
 
+## Removing unused dependencies and Lodash
+
+`deep-freeze` was an unused development dependency: no source, test, or build
+script imports it. It has been removed without adding a local implementation.
+
+The only application import from `lodash-es` was `sortBy` in
+`src/processing/meta.ts`, sorting metadata by `type`, then `src_file`. It now
+uses native `Array.prototype.sort` on the newly created metadata array, so
+the file managers' maps are unchanged. Explicit string comparisons preserve
+the previous case-sensitive ordering, including punctuation and non-ASCII
+filenames. Equal keys retain their input order. Using `localeCompare` here
+would change the ordering based on language collation rules.
+
+The regression test covers unsorted inputs, all three metadata types,
+case differences, punctuation, accented names, and equal normalized paths.
+It passed against both the original Lodash implementation and its replacement.
+
+`lodash-es` and `@types/lodash-es` have been removed; their unused transitive
+`@types/lodash` dependency is also gone. The separate `lodash` package remains
+an indirect dependency through `archiver` → `archiver-utils`.
+
 ## Bun formatter evaluation
 
 The formatter configuration is based on all 43 TypeScript files in `src` and

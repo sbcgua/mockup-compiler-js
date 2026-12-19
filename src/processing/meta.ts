@@ -1,6 +1,5 @@
 import path from 'node:path';
 import fs from 'node:fs';
-import { sortBy } from 'lodash-es';
 import { stringifyWithTabs } from '../common/tabbed.ts';
 import { slash } from '../common/fs-utils.ts';
 import type { EolMode, FileManagerContract, MetaCalculatorContract, WritableFsLike } from '../types/index';
@@ -73,7 +72,11 @@ export default class MetaCalculator implements MetaCalculatorContract {
         }
 
         const meta = allFiles.map(([src_file, sha1, type]) => ({ src_file, sha1, type }));
-        const sortedMeta = sortBy(meta, ['type', 'src_file']) as MetaRow[];
+        const sortedMeta = meta.sort((a, b) => {
+            if (a.type !== b.type) return a.type < b.type ? -1 : 1;
+            if (a.src_file !== b.src_file) return a.src_file < b.src_file ? -1 : 1;
+            return 0;
+        });
 
         return stringifyWithTabs(sortedMeta, ['type', 'src_file', 'sha1'], {
             eolChar: this.#eol,

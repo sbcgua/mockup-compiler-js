@@ -73,6 +73,60 @@ describe('MetaCalculator', () => {
         });
     });
 
+    test('sorts by type and filename with stable, case-sensitive ordering', async () => {
+        const fileHashMap = new Map([
+            ['z.xlsx', 'X-z'],
+            ['A.xlsx', 'X-A'],
+        ]);
+        const includeHashMap = new Map<string, string | undefined>([
+            ['z.txt', 'I-z'],
+            ['é.txt', 'I-accent'],
+            ['a.txt', 'I-a'],
+            ['A.txt', 'I-A'],
+            ['_file.txt', 'I-underscore'],
+            ['-file.txt', undefined],
+            ['dup\\file.txt', 'I-first'],
+            ['dup/file.txt', 'I-second'],
+        ]);
+        const originalFiles = [...fileHashMap];
+        const originalIncludes = [...includeHashMap];
+        const m = new MetaCalculator({
+            memfs: fs,
+            excelFileManager: asFileManager({
+                fileHashMap,
+                mockHashMap: new Map([
+                    ['z/mock', 'M-z'],
+                    ['A/mock', 'M-A'],
+                ]),
+            }),
+            includeFileManager: asFileManager({ fileHashMap: includeHashMap }),
+            eol: 'lf',
+            destDir: '/dest',
+        });
+
+        await m.buildAndSave();
+
+        expect(fs.readFileSync('/dest/.meta/src_files', 'utf8')).toBe(
+            [
+                'TYPE\tSRC_FILE\tSHA1',
+                'I\t-file.txt\t',
+                'I\tA.txt\tI-A',
+                'I\t_file.txt\tI-underscore',
+                'I\ta.txt\tI-a',
+                'I\tdup/file.txt\tI-first',
+                'I\tdup/file.txt\tI-second',
+                'I\tz.txt\tI-z',
+                'I\té.txt\tI-accent',
+                'M\tA/mock\tM-A',
+                'M\tz/mock\tM-z',
+                'X\tA.xlsx\tX-A',
+                'X\tz.xlsx\tX-z',
+            ].join('\n')
+        );
+        expect([...fileHashMap]).toEqual(originalFiles);
+        expect([...includeHashMap]).toEqual(originalIncludes);
+    });
+
     test('should getters', () => {
         const m = new MetaCalculator({
             memfs: fs,
