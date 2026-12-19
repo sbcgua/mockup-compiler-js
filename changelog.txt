@@ -8,7 +8,7 @@ Legend
 + : added
 - : removed
 
-v1.3.1, 2026-04-??
+v1.3.1, 2026-12-19
 -------------------
 * Fix: excel issues `rename` event not `change` when watching files
 + Added the key to rebuild all in watch mode (and also option to show help banner again)
