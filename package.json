@@ -24,6 +24,7 @@
     "fmt:check": "bun fmt --check",
     "build": "bun run build:bundle && bun run build:bin",
     "build:bin": "bun scripts/build-bin.ts",
+    "build:aot": "bun scripts/build-aot.ts",
     "build:bundle": "bun scripts/build-bundle.ts"
   },
   "repository": {

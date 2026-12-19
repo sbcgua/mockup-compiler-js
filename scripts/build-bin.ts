@@ -1,17 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { binaryTargets, bundlePath, readRootPackageInfo } from './build-config.ts';
+import { existsSync } from 'node:fs';
+import { bundlePath, readRootPackageInfo, resolveBinaryTargets, windowsMetadata } from './build-config.ts';
 import { buildBundle } from './build-bundle.ts';
-
-function resolveTargets() {
-    if (!existsSync('build-only')) return binaryTargets;
-    const allowed = new Set(
-        readFileSync('build-only', 'utf8')
-            .split(/\r?\n/)
-            .map(l => l.trim())
-            .filter(Boolean)
-    );
-    return binaryTargets.filter(t => allowed.has(t.target));
-}
 
 async function buildExecutables(): Promise<void> {
     if (!existsSync(bundlePath)) {
@@ -19,7 +8,7 @@ async function buildExecutables(): Promise<void> {
     }
 
     const packageInfo = await readRootPackageInfo();
-    const buildTargets = resolveTargets();
+    const buildTargets = resolveBinaryTargets();
 
     for (const targetConfig of buildTargets) {
         const result = await Bun.build({
@@ -27,16 +16,7 @@ async function buildExecutables(): Promise<void> {
             compile: {
                 target: targetConfig.target,
                 outfile: targetConfig.outfile,
-                windows: targetConfig.target.startsWith('bun-windows')
-                    ? {
-                          icon: 'docs/images/mc-icon.ico',
-                          title: 'Mockup Compiler',
-                          publisher: 'Alexander Tsybulsky',
-                          version: packageInfo.version,
-                          description: packageInfo.description,
-                          copyright: packageInfo.license,
-                      }
-                    : undefined,
+                windows: targetConfig.target.startsWith('bun-windows') ? windowsMetadata(packageInfo) : undefined,
             },
             target: 'bun',
             format: 'esm',

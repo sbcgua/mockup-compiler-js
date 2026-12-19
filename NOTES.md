@@ -1,5 +1,118 @@
 # Development notes
 
+## Optional Bun AOT build
+
+`bun run build:aot` uses the experimental
+[Bun AOT compiler](https://bun.com/docs/compiler/aot). `build`, `build:bin`,
+and `verify` continue using the stable build path. AOT builds directly from
+`src/cli/index.ts`, preserving TypeScript information for the compiler,
+and embeds the package information used by `--version`.
+
+The output is `_build/mockup-compiler-windows-x64-aot.exe` on Windows or
+`_build/mockup-compiler-linux-x64-aot` on Linux. AOT only builds for the host;
+cross-compilation still uses `build:bin`. The existing target list and optional
+`build-only` file apply to both scripts. An excluded or unconfigured host fails
+with an explicit error. Windows icon and version metadata are shared with the
+stable build. The CLI is used because the installed Bun 1.4.5 declarations do
+not yet describe the AOT build options.
+
+To keep both binaries, run `bun run build` followed by `bun run build:aot`.
+The AOT script preserves existing output; `build:bundle` still clears `_build`.
+
+### Size choices and measurements
+
+The AOT script enables `--minify`, `--trim`, and
+`--no-compile-function-source`. Bun's
+[size documentation](https://bun.com/docs/compiler/size) explains the tradeoffs:
+trimming removes unused runtime features; removing function source changes
+`Function.prototype.toString()` results and reduces some diagnostic excerpts.
+The application does not inspect function source, and executable smoke checks
+passed with these options. These options remain confined to the optional build.
+
+Measured on Windows x64 with Bun 1.5.0 (9749a871a), identical application
+sources and Windows metadata. MiB means 1,048,576 bytes. The ZIP column is a
+single-file .NET ZIP using Optimal compression, for distribution comparison.
+
+| Build | Executable bytes | MiB | ZIP bytes |
+| --- | ---: | ---: | ---: |
+| Existing JIT executable | 163,123,712 | 155.57 | 81,915,760 |
+| AOT with minification | 90,288,128 | 86.11 | 44,783,146 |
+| AOT plus trimming | 82,754,048 | 78.92 | 38,965,943 |
+| Selected: AOT, trim, no function source | 81,230,336 | 77.47 | 38,441,951 |
+
+The selected executable is 50.2% smaller than the existing executable.
+Disabling code generation from strings saved no further bytes, so it remains
+enabled. Restricting locales to English produced 80,640,512 bytes, saving only
+589,824 more bytes; that option is deliberately omitted because the watcher
+formats timestamps in the user's locale. The runtime remains embedded so users
+do not need Bun installed. Obfuscation and forced removal of runtime features
+are not enabled. Windows trimming has platform-specific section limits, so
+Linux sizes must be measured on Linux rather than extrapolated from this table.
+
+### Compatibility findings and validation
+
+The compiler reports `TS100152` for the existing optional `node:sea` probe in
+`src/cli/package-info.ts`. Bun does not provide that Node-only module; the
+existing `try/catch` handles it, and the embedded package information supplies
+the version. The executable's version check passed from a separate directory.
+There are also dynamic regular-expression notes in dependencies. Trim reports
+dynamic-code/import blockers in the compatibility probe, readable-stream and
+tslib; the build keeps the required machinery rather than forcing it out.
+
+Other [AOT compatibility differences](https://bun.com/docs/compiler/compatibility)
+to keep in mind: built-in methods cannot generally be replaced; code imports
+must be discoverable at build time; `NODE_ENV` defaults to a build-time
+`production` constant; `.env` and `bunfig.toml` are not autoloaded by default.
+The application's `.mock-config.json` loading is unchanged. Source-side data
+files read through `fs` are still runtime inputs. AOT has no JIT and untyped
+dependencies can run slower. Debugger breakpoints are unavailable in compiled
+executables; use source execution for debugging. These differences warrant
+retesting the executable after Bun or dependency upgrades.
+
+`bun run verify` passed: lint, formatting, type checking, 140 tests, and the JS
+bundle build. Both executable builds passed, with Windows resource metadata
+preserved. Executable checks covered help, embedded version, failing CLI and
+validation exits, XLSX/XML input, Unicode includes, all three bundle formats
+with disk and in-memory storage, 256 KiB binary includes, and a real watch
+rebuild with metadata and timestamp logging. Text output matched byte for byte;
+ZIP entry names, order, and uncompressed bytes matched the stable executable.
+Linux AOT has not been built or exercised in this Windows workspace.
+
+### Performance on the supplied ZUAVAT data
+
+The local dataset in `_mock_build_temp/zuavat` contains 46 XLSX workbooks
+(2,372,082 bytes) and 52 include files (149,290 bytes). Its three supplied
+configurations were used with output paths redirected to an isolated benchmark
+directory; source data and configurations were left untouched. Each build
+produced 515 files, including metadata. Their paths and bytes matched between
+JIT and AOT for every format; archive entry order and contents matched too.
+
+Measurements used fresh processes, two warm-up runs per executable per case,
+then nine measured runs each, alternating JIT/AOT order. Timings include process
+startup, Excel parsing, metadata, destination cleanup, disk writes, archiving,
+and process exit. CLI output was suppressed equally with `-bq`. Help used 15
+measured runs each. This is a warm filesystem-cache comparison on one Windows
+x64 machine (Ryzen 7 7730U), rather than a cold-start or universal performance
+claim.
+
+| Workload | JIT median | AOT median | AOT elapsed-time reduction |
+| --- | ---: | ---: | ---: |
+| `--help` startup | 72.25 ms | 29.98 ms | 58.5% |
+| text+ZIP, disk | 1,312.29 ms | 1,158.55 ms | 11.7% |
+| ZIP, disk | 1,715.82 ms | 1,526.91 ms | 11.0% |
+| text, disk | 1,347.01 ms | 1,141.28 ms | 15.3% |
+
+Measured ranges were 1,286.58–1,432.51 ms / 1,098.26–1,380.09 ms for text+ZIP,
+1,585.74–1,765.61 ms / 1,418.37–1,601.42 ms for ZIP, and
+1,252.78–1,508.99 ms / 1,089.37–1,273.59 ms for text (JIT / AOT).
+Raw timings, redirected configurations, generated output, and the local
+benchmark harness are retained under the ignored
+`_mock_build_temp/aot-review/benchmark` directory and
+`_mock_build_temp/aot-review/benchmark.mjs`. Run
+`bun _mock_build_temp/aot-review/benchmark.mjs` from the project root to repeat
+the local benchmark after building both executables. The harness currently
+targets the Windows executable names.
+
 ## Bun 1.5 lint migration
 
 Linting now uses Bun's native rules, and formatting uses `bun fmt`. The former

@@ -76,6 +76,12 @@ exceptions. Use `bun lint --fix` to apply lint fixes.
 `bun fmt` rewrites TypeScript files in `src` and `scripts` using the formatting
 options in `bunfig.toml`.
 
+`bun run build:aot` builds an experimental, size-reduced AOT executable for the
+current host platform, with an `-aot` suffix in `_build`. The existing
+`bun run build:bin` remains available for stable, cross-platform builds.
+Both respect the optional `build-only` target list. Run AOT after
+`build:bundle` if you want to keep both outputs, since `build:bundle` clears `_build`.
+
 More dev notes in [NOTES.md](./NOTES.md).
 
 ## Running
