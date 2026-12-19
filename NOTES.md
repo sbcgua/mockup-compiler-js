@@ -2,12 +2,11 @@
 
 ## Bun 1.5 lint migration
 
-The five existing formatting checks still use `@stylistic/eslint-plugin` with
-their original options. `eslint`, `@eslint/js`, `globals`, and `typescript-eslint`
-are no longer direct dependencies, but the first three remain transitively
-because Stylistic requires ESLint as a peer. Removing that dependency tree would
-require replacing Stylistic's checks, for example with `bun fmt`, which uses
-different formatting conventions. See Bun's [ESLint migration guide](https://bun.com/guides/lint/migrate-from-eslint).
+Linting now uses Bun's native rules, and formatting uses `bun fmt`. The former
+five Stylistic checks have been replaced by `bun run fmt:check`, which runs as
+part of `verify`. `@stylistic/eslint-plugin`, `eslint`, `@eslint/js`, `globals`,
+and `typescript-eslint` are no longer dependencies. See Bun's
+[ESLint migration guide](https://bun.com/guides/lint/migrate-from-eslint).
 
 `bun lint --doctor` reports native rules, JavaScript plugin rules, and packages
 that are still needed. TypeScript remains installed for the `typecheck` script.
@@ -17,7 +16,7 @@ that are still needed. TypeScript remains installed for the `typecheck` script.
 The formatter configuration is based on all 43 TypeScript files in `src` and
 `scripts`. The initial evaluation left source files unchanged. Formatting has
 since been applied for review, with the local exceptions described below.
-Formatting is not yet part of `verify`.
+Formatting is now checked as part of `verify`.
 
 A formatter rewrites the layout of the whole file into one consistent style.
 Unlike the former style lint rules, it also decides where to wrap expressions,
@@ -47,7 +46,7 @@ formatting are disabled to keep the proposed change focused on code layout.
 
 These initial trial results ignore differences in line-ending bytes. All trials
 used the selected options above and differed only in `printWidth`, before the
-file override and local exceptions described below were added.
+local exceptions described below were added.
 
 | Width | Files changed (of 43) | Lines added | Lines removed |
 | --- | --- | --- | --- |
@@ -74,10 +73,10 @@ TypeScript code. Local exceptions have been added during the formatting review.
 
 ### Layout refinements after review
 
-- `scripts/build-config.ts` uses a file-specific `printWidth = 140` override to
-  retain the compact intersection type in the `return JSON.parse(...)` statement.
-  There is no setting that decides this by the number of type properties.
-  `objectWrap` does not provide that control for TypeScript type literals.
+- `scripts/build-config.ts` follows the global 120-column setting. Its temporary
+  140-column override was removed after review; the wrapped return type is
+  accepted. There is no setting that decides wrapping by the number of type
+  properties, and `objectWrap` does not provide that control for type literals.
 - The format-to-builder `switch` in `src/app/app.ts` has an ignore comment so
   that each case and its single return stay on the same line. There is no
   compact-case option.
@@ -110,22 +109,22 @@ These exceptions retain the 120-column target elsewhere and avoid disabling the
 formatter for entire source or test files. Bun supports these Prettier ignore
 comments; see [ignoring code](https://bun.com/docs/format#ignore-code).
 
-### Interaction with Stylistic
+### Replacing Stylistic
 
-Linting the formatted previews found one conflict: seven `@stylistic/indent`
-errors in `scripts/build-bin.ts`. Bun indents the object in the ternary expression
-two spaces farther than the current lint rule permits. Running both fixers would
-make them undo each other's indentation there.
+The formatted previews exposed seven `@stylistic/indent` errors in
+`scripts/build-bin.ts`: Bun indents a ternary object two spaces farther than
+the former lint rule permitted. Removing Stylistic resolves that conflict and
+removes its ESLint dependency tree.
 
-The other four Stylistic rules accepted the formatted previews. Stylistic and
-its dependency tree remain installed pending a decision on the formatter's
-layout. Before making formatting part of `verify`, resolve the indentation
-conflict and format the existing files.
+`bun run fmt:check` now enforces formatting in CI through `verify`; native
+lint rules continue to check correctness. Statements marked `prettier-ignore`
+retain their manual layout and skip formatting checks, including the old style
+checks for indentation, quotes, semicolons, and trailing spaces. Native lint
+rules still apply to those statements.
 
 ### Commands
 
 - `bun run fmt:check`: report files that need formatting without writing them.
-  A nonzero exit code is expected until the proposed formatting is applied.
 - `bun fmt`: apply formatting to TypeScript files in `src` and `scripts`.
 - `bun fmt --no-script src/path/to/file.ts`: format just one file, bypassing the
   project's script that selects all source and build-script TypeScript files.

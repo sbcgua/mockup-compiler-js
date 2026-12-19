@@ -11,7 +11,7 @@
     "test": "bun test",
     "test:watch": "bun --watch test",
     "typecheck": "tsc --noEmit",
-    "verify": "bun run lint && bun run typecheck && bun test && bun run build:bundle",
+    "verify": "bun run lint && bun run fmt:check && bun run typecheck && bun test && bun run build:bundle",
     "smoke:runtime": "bun run testrun && bun run testrun:tm",
     "testrun": "bun src/cli/index.ts -c test-sample/.mock-config.json",
     "testrun:clean": "rm -rf _dest/* _dest/.meta",
@@ -43,7 +43,6 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
-    "@stylistic/eslint-plugin": "^5.10.0",
     "@types/archiver": "^6.0.3",
     "@types/bun": "^1.3.3",
     "@types/lodash-es": "^4.17.12",

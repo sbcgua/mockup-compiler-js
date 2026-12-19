@@ -23,9 +23,6 @@ sortPackageJson = false
 jsdoc = false
 embeddedLanguageFormatting = "off"
 
-[lint]
-plugins = ["@stylistic/eslint-plugin"]
-
 [lint.rules]
 # Keep the former ESLint recommended checks at their original severities.
 # Bun's defaults downgrade many of these to warnings.
@@ -96,13 +93,6 @@ plugins = ["@stylistic/eslint-plugin"]
 "@typescript-eslint/prefer-as-const" = "error"
 "@typescript-eslint/prefer-namespace-keyword" = "error"
 "@typescript-eslint/triple-slash-reference" = "error"
-
-# Preserve the existing formatting checks and their options exactly.
-"@stylistic/indent" = ["error", 4, { SwitchCase = 1 }]
-"@stylistic/quotes" = ["error", "single", { avoidEscape = true }]
-"@stylistic/semi" = ["error", "always", { omitLastInOneLineBlock = true }]
-"@stylistic/no-extra-semi" = "error"
-"@stylistic/no-trailing-spaces" = "error"
 
 [[lint.overrides]]
 files = [

@@ -62,7 +62,8 @@ Alternatively, you can download a binary from [Releases](https://github.com/sbcg
 ### Development
 
 Use Bun 1.5.0 or newer for development. Run `bun install --frozen-lockfile` and
-`bun run verify` to lint, typecheck, test, and build the JavaScript bundle.
+`bun run verify` to lint, check formatting, typecheck, test, and build the
+JavaScript bundle.
 
 `bun lint` (or `bun run lint`) uses Bun's built-in linter. Its configuration lives
 in `bunfig.toml`, including the former recommended rules' error levels and test
